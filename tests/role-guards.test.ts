@@ -67,7 +67,7 @@ function reviewRequest() {
       deckId: "deck-1",
       rating: 3,
       clientReviewId: "review_id_123456",
-      reviewedAt: "2026-10-23T14:00:00.000Z",
+      reviewedAt: new Date().toISOString(),
     }),
   });
 }
