@@ -25,6 +25,26 @@ export function normalizeAnalyticsPath(pathname: string): string {
   return dynamicRoute ? `/${dynamicRoute[1]}/:id` : "/other";
 }
 
+function sendCityBeacon(path: string) {
+  const browser = window as Window & { doNotTrack?: string };
+  const navigator = browser.navigator as Navigator & { globalPrivacyControl?: boolean };
+  if (
+    browser.location.protocol !== "https:" ||
+    navigator.doNotTrack === "1" ||
+    browser.doNotTrack === "1" ||
+    navigator.globalPrivacyControl === true
+  ) return;
+
+  void fetch("https://admin.naijei.com/api/city", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path }),
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    keepalive: true,
+  }).catch(() => {});
+}
+
 export default function GoatCounter() {
   const pathname = usePathname();
   const [enabled, setEnabled] = useState(false);
@@ -52,6 +72,7 @@ export default function GoatCounter() {
 
     lastPath.current = path;
     pending.current.push({ path, title: "Chinese Flashcards", event: false });
+    sendCityBeacon(path);
     flush();
   }, [enabled, pathname]);
 
