@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isReleasedToLearners, releaseWeekLabel } from "@/lib/multi-user-model";
 
 const now = new Date("2026-10-23T12:00:00.000Z");
@@ -36,7 +36,10 @@ vi.mock("@/lib/app-session", () => ({ getAppSession: mocks.session }));
 describe("learner reads honor the release date", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
   });
+  afterEach(() => vi.useRealTimers());
 
   function deck(status: string, releaseAt: string) {
     return {
